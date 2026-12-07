@@ -71,7 +71,3 @@ Public sources support technical interpretation. They do not substitute for SILK
 ## Case sources
 
 Investigation evidence and KQL are indexed in the [evidence manifest](../evidence/MANIFEST.md) and [query library](../hunting-queries/README.md). Two result exports were also reviewed during the investigation.
-
-## Publication and authorship
-
-Original analysis is attributed to Colby Hinchy with the AI disclosure in the README. No new license or TLP distribution designation has been assigned. Source captures retain their original provenance; publication permission for LOG(N) Pacific material has not been independently established in this session.
