@@ -4,7 +4,7 @@
 
 A threat hunt conducted within the LOG(N) Pacific Cyber Range, investigating the compromise of a public-facing Flowise application. The investigation reconstructs the attack chain from initial access and privilege escalation through credential theft, SSH lateral movement, command and control, and cloud data exfiltration.
 
-[Impact, root cause and response](docs/response-and-recommendations.md) · [Word report](report/SILKLOOM_Threat_Hunt_Report.docx) · [Findings](investigation/findings.md) · [Evidence](evidence/MANIFEST.md)
+[Impact, root cause and response](docs/response-and-recommendations.md) · [PDF report](report/SILKLOOM_Threat_Hunt_Report.pdf) · [Findings](investigation/findings.md) · [Evidence](evidence/MANIFEST.md)
 
 ## Investigation Overview
 
