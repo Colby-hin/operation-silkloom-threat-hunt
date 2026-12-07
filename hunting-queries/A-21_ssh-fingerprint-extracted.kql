@@ -1,0 +1,8 @@
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-23 01:20:00) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-flow01"
+| where ProcessName == "sshd"
+| where SyslogMessage contains "Accepted publickey"
+| where SyslogMessage contains "45.207.216.55"
+| extend Fingerprint = extract(@"SHA256:[A-Za-z0-9+/=]+", 0, SyslogMessage)
+| distinct Fingerprint

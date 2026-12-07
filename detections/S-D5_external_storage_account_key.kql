@@ -1,0 +1,19 @@
+// S-D5: Successful storage account-key access from a non-private or unparsed source
+// Status: PROPOSED — not executed or backtested.
+// Historical replay window for the supplied Larkfield custom tables.
+// ATT&CK: T1530
+// Tuning: External backup/partner clients can match. Review unparsed IPv6 separately; tune approved sources, not broad suppressions.
+// Live scheduling must account for OriginalTime versus ingestion-time semantics.
+let WindowStart = datetime(2026-10-18);
+let WindowEnd = datetime(2026-10-26);
+LarkfieldStorageBlob_CL
+| where OriginalTime >= WindowStart and OriginalTime < WindowEnd
+| where AuthenticationType == "AccountKey" and StatusText == "Success"
+| where OperationName in ("ListBlobs", "GetBlob")
+| extend SourceIP=extract(@"^(\d{1,3}(?:\.\d{1,3}){3})(?::\d+)?$", 1, tostring(CallerIpAddress))
+| where isempty(SourceIP) or ipv4_is_private(SourceIP) == false
+| extend SourceForReview=iff(isempty(SourceIP), tostring(CallerIpAddress), SourceIP)
+| summarize Requests=count(), FirstSeen=min(OriginalTime), LastSeen=max(OriginalTime),
+            Operations=make_set(OperationName, 10)
+    by AccountName, SourceForReview, AuthenticationType, AuthenticationHash, UserAgentHeader
+| order by FirstSeen asc

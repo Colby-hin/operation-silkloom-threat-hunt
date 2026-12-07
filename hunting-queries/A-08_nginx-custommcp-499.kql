@@ -1,0 +1,7 @@
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-22 22:51:00) .. datetime(2026-10-22 22:55:00))
+| where Computer == "lk-flow01"
+| where SyslogMessage startswith "nginx:"
+| where SyslogMessage contains "45.207.216.55"
+| project OriginalTime, Computer, SyslogMessage
+| order by OriginalTime asc

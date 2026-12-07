@@ -1,0 +1,22 @@
+// S-D4: Reporting-role authentication from outside the expected local source
+// Status: PROPOSED — not executed or backtested.
+// Historical replay window for the supplied Larkfield custom tables.
+// ATT&CK: T1078
+// Tuning: Maintain the expected-source list. PID/time matching is still a correlation, not an immutable session ID.
+// Live scheduling must account for OriginalTime versus ingestion-time semantics.
+let WindowStart = datetime(2026-10-18);
+let WindowEnd = datetime(2026-10-26);
+let Auth = LarkfieldPostgres_CL
+| where OriginalTime >= WindowStart and OriginalTime < WindowEnd
+| where DbUser == "app_reader" and Message contains "connection authenticated"
+| project Computer, Pid, AuthTime=OriginalTime, DbUser, DbName, AuthMessage=Message;
+let Connections = LarkfieldPostgres_CL
+| where OriginalTime >= WindowStart and OriginalTime < WindowEnd
+| where Message contains "connection received" and isnotempty(ClientHost)
+| project Computer, Pid, ConnectionTime=OriginalTime, SourceIP=ClientHost;
+Auth
+| join kind=inner (Connections) on Computer, Pid
+| where ConnectionTime between (AuthTime - 10s .. AuthTime + 10s)
+| where SourceIP !in ("127.0.0.1", "::1", "localhost", "[local]")
+| project AuthTime, Computer, SourceIP, DbUser, DbName, Pid, ConnectionTime, AuthMessage
+| order by AuthTime asc

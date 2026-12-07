@@ -1,0 +1,7 @@
+LarkfieldPostgres_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where Computer == "lk-pg01"
+| where DbUser == "app_reader"
+| where Message contains "connection authenticated"
+| project OriginalTime, Computer, ClientHost, DbUser, DbName, Pid, Message
+| order by OriginalTime asc

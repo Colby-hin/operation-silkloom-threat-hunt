@@ -1,0 +1,7 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-25 02:45:00) .. datetime(2026-10-25 03:00:00))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where CommandLine contains "flowise-healthcheck"
+| project OriginalTime, Computer, User, ParentProcessId, ParentImage, ParentCommandLine, Image, CommandLine
+| order by OriginalTime asc

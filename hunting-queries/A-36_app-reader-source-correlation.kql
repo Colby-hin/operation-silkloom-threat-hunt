@@ -1,0 +1,16 @@
+LarkfieldPostgres_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where Computer == "lk-pg01"
+| where DbUser == "app_reader"
+| where Message contains "connection authenticated"
+| join kind=inner (
+    LarkfieldPostgres_CL
+    | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+    | where Computer == "lk-pg01"
+    | where ClientHost == "10.8.0.10"
+    | where Message contains "connection received"
+    | project Pid, ClientHost, ConnectionTime = OriginalTime
+) on Pid
+| where abs(datetime_diff("second", OriginalTime, ConnectionTime)) <= 10
+| project OriginalTime, Computer, ClientHost, DbUser, DbName, Pid, Message
+| order by OriginalTime asc

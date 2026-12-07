@@ -1,0 +1,10 @@
+LarkfieldStorageBlob_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where AccountName == "caldermoordocs"
+| where CallerIpAddress startswith "45.207.216.55:"
+| where OperationName == "GetBlob"
+| where StatusText == "Success"
+| summarize Requests = count() by ObjectKey
+| extend Container = extract(@"caldermoordocs/([^/]+)/", 1, ObjectKey)
+| summarize UniqueBlobs = count(),
+            TotalRequests = sum(Requests) by Container

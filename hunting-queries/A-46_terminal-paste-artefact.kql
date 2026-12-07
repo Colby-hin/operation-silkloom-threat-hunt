@@ -1,0 +1,7 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where Computer == "lk-pg01"
+| where EventID == 1
+| where CommandLine contains "&#27"
+| project OriginalTime, Computer, User, ParentImage, Image, CommandLine
+| order by OriginalTime asc

@@ -1,0 +1,7 @@
+LarkfieldSysmonNetwork_CL
+| where OriginalTime between (datetime(2026-10-22 22:52:00) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-flow01"
+| where EventID == 3
+| where DestinationPort == 9001
+| project OriginalTime, Computer, User, Image, Initiated, SourceIp, SourcePort, DestinationIp, DestinationPort
+| order by OriginalTime asc

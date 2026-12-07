@@ -1,0 +1,11 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 22:33:00) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where Image endswith "/bash"
+    or Image endswith "/dash"
+    or Image endswith "/sh"
+| where ParentImage endswith "/node"
+    or ParentImage endswith "/nodejs"
+| project OriginalTime, Computer, User, ParentImage, ParentCommandLine, Image, CommandLine
+| order by OriginalTime asc

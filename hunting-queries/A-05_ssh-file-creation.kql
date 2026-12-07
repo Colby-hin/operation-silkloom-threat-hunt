@@ -1,0 +1,7 @@
+LarkfieldSysmonFile_CL
+| where OriginalTime between (datetime(2026-10-23 02:14:00) .. datetime(2026-10-23 02:14:05))
+| where Computer == "lk-pg01"
+| where EventID == 11
+| where TargetFilename contains "/.ssh/"
+| project OriginalTime, Computer, User, Image, ProcessId, TargetFilename
+| order by OriginalTime asc

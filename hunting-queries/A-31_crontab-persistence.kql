@@ -1,0 +1,8 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 22:52:39) .. datetime(2026-10-25 02:49:21))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where User == "lkadmin"
+| where CommandLine contains "crontab"
+| project OriginalTime, Computer, User, ParentImage, Image, CommandLine
+| order by OriginalTime asc

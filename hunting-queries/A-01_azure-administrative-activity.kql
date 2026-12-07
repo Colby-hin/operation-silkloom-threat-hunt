@@ -1,0 +1,4 @@
+LarkfieldAzureActivity_CL
+| where OriginalTime between (datetime(2026-10-22 21:10:00) .. datetime(2026-10-22 21:20:00))
+| project OriginalTime, Caller, OperationNameValue, ActivityStatusValue, ResourceId
+| order by OriginalTime asc

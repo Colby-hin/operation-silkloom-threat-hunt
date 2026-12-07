@@ -1,0 +1,7 @@
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-23 01:20:00) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-flow01"
+| where ProcessName == "sshd"
+| where SyslogMessage contains "Accepted publickey"
+| project OriginalTime, Computer, ProcessName, SyslogMessage
+| order by OriginalTime asc

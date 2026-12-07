@@ -1,0 +1,7 @@
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-22 21:00:00) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-pg01"
+| where ProcessName == "sshd"
+| where SyslogMessage contains "Accepted"
+| project OriginalTime, Computer, ProcessName, SyslogMessage
+| order by OriginalTime asc

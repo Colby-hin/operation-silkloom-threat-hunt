@@ -1,0 +1,20 @@
+LarkfieldSecurityAlert_CL
+| where OriginalTime between (datetime(2026-10-22 21:00:00) .. datetime(2026-10-23 04:00:00))
+| where AlertName contains "PW-LARK-0001"
+| mv-expand Entity = parse_json(tostring(Entities))
+| where tostring(Entity.Type) == "process"
+| project AlertTime = OriginalTime,
+          StartTime = todatetime(StartTime),
+          EndTime = todatetime(EndTime),
+          AlertCommand = tostring(Entity.CommandLine)
+| join kind=inner (
+    LarkfieldSysmonProcess_CL
+    | where Computer == "lk-flow01"
+    | where EventID == 1
+    | where OriginalTime between (datetime(2026-10-22 21:00:00) .. datetime(2026-10-23 04:00:00))
+    | project ProcessTime = OriginalTime, ParentProcessId,
+              ParentImage, ParentCommandLine, Image, CommandLine
+) on $left.AlertCommand == $right.CommandLine
+| where ProcessTime between (StartTime .. EndTime)
+| project AlertTime, ProcessTime, ParentProcessId, ParentImage, ParentCommandLine, Image, CommandLine
+| order by AlertTime asc

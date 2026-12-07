@@ -1,0 +1,7 @@
+LarkfieldSysmonFile_CL
+| where OriginalTime between (datetime(2026-10-22 21:00:00) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-flow01"
+| where EventID == 11
+| where TargetFilename == "/tmp/flowise-healthcheck"
+| project OriginalTime, Computer, User, Image, ProcessId, TargetFilename
+| order by OriginalTime asc

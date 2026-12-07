@@ -1,0 +1,8 @@
+LarkfieldSysmonFile_CL
+| where OriginalTime between (datetime(2026-10-23 01:35:00) .. datetime(2026-10-26))
+| where Computer == "lk-pg01"
+| where EventID == 11
+| where Image endswith "/bash"
+| where TargetFilename startswith "/home/"
+| project OriginalTime, Computer, User, Image, ProcessId, TargetFilename
+| order by OriginalTime asc

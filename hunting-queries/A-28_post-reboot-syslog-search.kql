@@ -1,0 +1,6 @@
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-25 02:45:00) .. datetime(2026-10-25 03:00:00))
+| where Computer == "lk-flow01"
+| where SyslogMessage contains "flowise-healthcheck"
+| project OriginalTime, Computer, ProcessName, SyslogMessage
+| order by OriginalTime asc

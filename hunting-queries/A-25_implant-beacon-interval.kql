@@ -1,0 +1,15 @@
+LarkfieldSysmonNetwork_CL
+| where OriginalTime between (datetime(2026-10-23) .. datetime(2026-10-26))
+| where Computer == "lk-flow01"
+| where EventID == 3
+| where ProcessId == 522978
+| where Image == "/tmp/flowise-healthcheck"
+| where DestinationIp == "193.29.13.179"
+| where DestinationPort == 4443
+| where tostring(Initiated) == "true"
+| summarize Connections = count(),
+            FirstSeen = min(OriginalTime),
+            LastSeen = max(OriginalTime)
+    by ProcessId, DestinationIp, DestinationPort
+| extend DurationSeconds = (LastSeen - FirstSeen) / 1s
+| extend AverageInterval = round(DurationSeconds / (Connections - 1), 0)

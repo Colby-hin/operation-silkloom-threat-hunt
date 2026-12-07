@@ -1,0 +1,17 @@
+// S-D2: Root Node.js executes a temporary script or reads an environment file
+// Status: PROPOSED — not executed or backtested.
+// Historical replay window for the supplied Larkfield custom tables.
+// ATT&CK: T1548.003; T1552.001
+// Tuning: Administrative Node.js automation can match; require actor, change and parent context.
+// Live scheduling must account for OriginalTime versus ingestion-time semantics.
+let WindowStart = datetime(2026-10-18);
+let WindowEnd = datetime(2026-10-26);
+LarkfieldSysmonProcess_CL
+| where OriginalTime >= WindowStart and OriginalTime < WindowEnd
+| where EventID == 1 and User == "root"
+| where Image endswith "/node" or Image endswith "/nodejs"
+| where CommandLine contains "/tmp/"
+    or CommandLine contains "/var/tmp/"
+    or (CommandLine contains "readFileSync" and CommandLine contains ".env")
+| project OriginalTime, Computer, User, ParentProcessId, ParentProcessGuid,
+          ParentImage, ProcessId, ProcessGuid, Image, CommandLine

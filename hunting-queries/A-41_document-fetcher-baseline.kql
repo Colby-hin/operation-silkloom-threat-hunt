@@ -1,0 +1,8 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where Image endswith "/curl"
+| where CommandLine contains "caldermoordocs.blob.core.windows.net"
+| project OriginalTime, Computer, User, ParentImage, Image, CommandLine
+| order by OriginalTime asc

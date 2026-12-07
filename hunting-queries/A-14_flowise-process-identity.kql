@@ -1,0 +1,7 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-22 22:58:03.920))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where ProcessId == 513067
+| project OriginalTime, Computer, User, ParentImage, ProcessId, Image, CommandLine
+| order by OriginalTime desc

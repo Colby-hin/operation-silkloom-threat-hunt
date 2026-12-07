@@ -1,0 +1,16 @@
+// S-D3: A binary in a temporary location generates network activity
+// Status: PROPOSED — not executed or backtested.
+// Historical replay window for the supplied Larkfield custom tables.
+// ATT&CK: T1105; T1090.001 (context)
+// Tuning: Installers and diagnostic tools can match. Records are not automatically unique sessions.
+// Live scheduling must account for OriginalTime versus ingestion-time semantics.
+let WindowStart = datetime(2026-10-18);
+let WindowEnd = datetime(2026-10-26);
+LarkfieldSysmonNetwork_CL
+| where OriginalTime >= WindowStart and OriginalTime < WindowEnd
+| where EventID == 3
+| where Image startswith "/tmp/" or Image startswith "/var/tmp/" or Image startswith "/dev/shm/"
+| summarize EventRecords=count(), FirstSeen=min(OriginalTime), LastSeen=max(OriginalTime),
+            RecordedDirections=make_set(tostring(Initiated), 4)
+    by Computer, User, Image, ProcessId, ProcessGuid, DestinationIp, DestinationPort, Protocol
+| order by EventRecords desc

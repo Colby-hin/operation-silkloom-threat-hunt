@@ -1,0 +1,17 @@
+// S-D1: Flowise Node.js spawns a shell or interpreter
+// Status: PROPOSED — not executed or backtested.
+// Historical replay window for the supplied Larkfield custom tables.
+// ATT&CK: T1059.004
+// Tuning: Legitimate custom tools may launch interpreters; strict parent fields miss lost-parent events.
+// Live scheduling must account for OriginalTime versus ingestion-time semantics.
+let WindowStart = datetime(2026-10-18);
+let WindowEnd = datetime(2026-10-26);
+LarkfieldSysmonProcess_CL
+| where OriginalTime >= WindowStart and OriginalTime < WindowEnd
+| where EventID == 1
+| where ParentImage in~ ("/usr/bin/node", "/usr/local/bin/node", "/usr/bin/nodejs")
+| where ParentCommandLine contains "/usr/bin/flowise"
+    or ParentCommandLine contains "/node_modules/flowise/"
+| where Image matches regex @"/(bash|dash|sh|python[0-9.]*)$"
+| project OriginalTime, Computer, User, ParentProcessId, ParentProcessGuid,
+          ParentImage, ParentCommandLine, ProcessId, ProcessGuid, Image, CommandLine

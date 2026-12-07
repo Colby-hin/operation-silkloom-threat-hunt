@@ -1,0 +1,8 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 22:52:39) .. datetime(2026-10-23 04:00:00))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where CommandLine contains "client_projects"
+| where Image endswith "/psql" or Image endswith "/pg_dump"
+| project OriginalTime, ProcessId, Image, CommandLine
+| order by OriginalTime asc

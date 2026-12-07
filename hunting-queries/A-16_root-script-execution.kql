@@ -1,0 +1,7 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 23:06:40) .. datetime(2026-10-22 23:07:00))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where CommandLine contains "/tmp/decrypt.js"
+| project OriginalTime, Computer, User, ParentProcessId, ParentImage, ProcessId, Image, CommandLine
+| order by OriginalTime asc

@@ -1,0 +1,9 @@
+LarkfieldStorageBlob_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where AccountName == "caldermoordocs"
+| where OperationName == "GetBlob"
+| where StatusText == "Success"
+| extend CallerIP = tostring(split(CallerIpAddress, ":")[0])
+| where CallerIP in ("45.207.216.55", "10.8.0.10")
+| summarize Requests = count() by CallerIP, AuthenticationType, AuthenticationHash, UserAgentHeader
+| order by Requests desc

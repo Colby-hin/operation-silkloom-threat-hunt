@@ -1,0 +1,9 @@
+LarkfieldStorageBlob_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where AccountName == "caldermoordocs"
+| where CallerIpAddress startswith "45.207.216.55:"
+| where AuthenticationType == "AccountKey"
+| top 1 by OriginalTime asc
+| extend CredentialRead = datetime(2026-10-23 01:56:20.904)
+| extend SecondsToUse = round((OriginalTime - CredentialRead) / 1s, 0)
+| project CredentialRead, FirstKeyUse = OriginalTime, CallerIpAddress, AuthenticationType, OperationName, StatusText, SecondsToUse

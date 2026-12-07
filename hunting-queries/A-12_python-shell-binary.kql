@@ -1,0 +1,9 @@
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 22:52:40) .. datetime(2026-10-22 22:52:50))
+| where Computer == "lk-flow01"
+| where EventID == 1
+| where CommandLine contains "b64decode"
+| extend EncodedPayload = extract(@"b64decode\W+([A-Za-z0-9+/=]+)", 1, CommandLine)
+| extend DecodedPayload = zlib_decompress_from_base64_string(EncodedPayload)
+| extend ShellBinary = extract(@"SHELL\s*=\s*""([^""]+)""", 1, DecodedPayload)
+| project OriginalTime, Computer, User, Image, ShellBinary

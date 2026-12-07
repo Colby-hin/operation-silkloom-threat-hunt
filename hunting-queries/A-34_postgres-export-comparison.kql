@@ -1,0 +1,5 @@
+LarkfieldPostgres_CL
+| where OriginalTime between (datetime(2026-10-23 01:33:20) .. datetime(2026-10-23 01:34:00))
+| where Computer == "lk-pg01"
+| project OriginalTime, ClientHost, DbUser, DbName, Pid, Level, Statement, Message
+| order by OriginalTime asc
