@@ -20,8 +20,3 @@ The observed cloud downloads are distinct from the database collection claim: se
 
 [Read the investigation](../investigation/findings.md) · [Impact and response](response-and-recommendations.md) · [PDF report](../report/SILKLOOM_Threat_Hunt_Report.pdf) · [Evidence manifest](../evidence/MANIFEST.md) · [Repository overview](../README.md)
 
-![Query result identifying 55 unique blobs from client-documents](../evidence/CAP-37_A-39_F8_storage-container-blob-count.webp)
-
-*CAP-37: grouping by object key establishes 55 distinct successful blob retrievals, rather than merely counting requests.*
-
-This page is prepared for repository browsing. No hosted GitHub Pages deployment or public URL is claimed.
