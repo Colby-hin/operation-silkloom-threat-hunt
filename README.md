@@ -80,11 +80,6 @@ Every capture links to the original KQL and its associated finding or ruled-out 
 ## Skills demonstrated
 
 KQL · Microsoft Sentinel · Linux process/network analysis · PostgreSQL session correlation · Azure Storage investigation · Alert validation · Baseline analysis · Evidence handling · Detection design with explicit validation status
-
-## AI disclosure
-
-ChatGPT assisted with query development, public-source research, interpretation and drafting. I ran the investigation queries in the range and supplied the result screenshots and selected exports. The write-up distinguishes those results from case-debrief context and analyst assessments. The five proposed detection rules have not been backtested or deployed.
-
 ## License
 
 No new license has been assigned to this package. Source captures retain their original provenance. See [references](docs/references.md).
