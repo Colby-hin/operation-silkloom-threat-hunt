@@ -2,7 +2,7 @@
 
 **A compromised AI application. Two Linux hosts. A storage key used outside the estate in 82 seconds.**
 
-A Microsoft Sentinel investigation by **Colby Hinchy**, completed on 6 December 2026 in the LOG(N) Pacific cyber range. I followed the evidence from Flowise exploitation to root execution, SSH lateral movement, an internal C2 relay and 55 external document downloads. This is a simulated case, not a claim of responding to a production incident.
+A threat hunt conducted within the LOG(N) Pacific Cyber Range, investigating the compromise of a public-facing Flowise application. The investigation reconstructs the attack chain from initial access and privilege escalation through credential theft, SSH lateral movement, command and control, and cloud data exfiltration.
 
 [Impact, root cause and response](docs/response-and-recommendations.md) · [Word report](report/SILKLOOM_Threat_Hunt_Report.docx) · [Findings](investigation/findings.md) · [Evidence](evidence/MANIFEST.md)
 
