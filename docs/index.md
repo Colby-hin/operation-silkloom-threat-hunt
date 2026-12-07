@@ -18,7 +18,7 @@ I reconstructed the chain from query results, traced process and session identit
 
 The observed cloud downloads are distinct from the database collection claim: service logs establish external blob retrieval, while the retained database/host results do not establish transfer of the CSV off the host. Human operation is assessed with moderate confidence; AI assistance remains unresolved.
 
-[Read the investigation](../investigation/findings.md) · [Impact and response](response-and-recommendations.md) · [Word report](../report/SILKLOOM_Threat_Hunt_Report.docx) · [Evidence manifest](../evidence/MANIFEST.md) · [Repository overview](../README.md)
+[Read the investigation](../investigation/findings.md) · [Impact and response](response-and-recommendations.md) · [PDF report](../report/SILKLOOM_Threat_Hunt_Report.pdf) · [Evidence manifest](../evidence/MANIFEST.md) · [Repository overview](../README.md)
 
 ![Query result identifying 55 unique blobs from client-documents](../evidence/CAP-37_A-39_F8_storage-container-blob-count.webp)
 
