@@ -1,1 +1,3 @@
-[SILKLOOM_Threat_Hunt_Report.docx](SILKLOOM_Threat_Hunt_Report.docx)
+<p align="center">
+  <a href="SILKLOOM_Threat_Hunt_Report.pdf">SILKLOOM_Threat_Hunt_Report.pdf</a>
+</p>
