@@ -9,11 +9,11 @@ Each finding separates the observation, its evidence, the assessment, and its li
 | [F3](#f3) | Application access became root execution and credential-store access | Credential harvesting: high confidence; decrypted outputs unknown |
 | [F4](#f4) | SSH authentication delivered an implant through SFTP | SSH access and SFTP delivery observed; specific-session linkage assessed |
 | [F5](#f5) | The reporting role was reused for client-table collection | CSV staging: high confidence; contents and off-host transfer unverified |
-| [F6](#f6) | SSH lateral movement placed implants on the database host | Lateral movement observed; internal relay assessed at high confidence |
+| [F6](#f6) | SSH lateral movement placed implants on the database host | Lateral movement observed. Internal relay assessed at moderate confidence. |
 | [F7](#f7) | The application-host implant maintained long-running external C2 | C2 beaconing: high confidence; configuration and protocol not established |
-| [F8](#f8) | A storage key enabled 55 external document downloads | 55 external blob retrievals observed; credential-source linkage high confidence |
-| [F9](#f9) | Crontab activity was followed by a post-reboot implant launch attempt | Cron persistence: high confidence; successful post-reboot implant execution unverified |
-| [F10](#f10) | Bash history was targeted outside the log-deletion rule’s scope | History cleanup intent: moderate confidence; exact write semantics not established |
+| [F8](#f8) | A storage key enabled 55 external document downloads | 55 external document downloads confirmed. Credential-source linkage assessed at moderate confidence. |
+| [F9](#f9) | Crontab activity was followed by a post-reboot implant launch attempt | Cron-based persistence assessed at moderate confidence. Successful post-reboot implant execution remains unconfirmed. |
+| [F10](#f10) | Bash history was targeted outside the log-deletion rule’s scope | History-file creation observed. Attempted command-history cleanup assessed at low confidence. |
 | [F11](#f11) | Two shell-rule alerts attributed implant activity to Flowise | One correct parent attribution, two misattributions observed |
 | [F12](#f12) | Terminal artifacts favor a human operator, not an autonomous-agent claim | Human operation assessed at moderate confidence; AI assistance unknown |
 
@@ -111,7 +111,7 @@ Each finding separates the observation, its evidence, the assessment, and its li
 
 **Show it.** Seven public-key SSH logins from `10.8.0.10` are recorded between 01:35:46.736 and 02:19:24.422 UTC on 23 October. `/tmp/.pg-maintenance` first ran as `deploy` at 01:53:31.227 UTC, PID 623888. `/tmp/PGWORKER2` ran at 02:20:02.266 and 02:25:10.406 UTC. Network records for these paths target `10.8.0.10:1234`.
 
-**Interpret it.** SSH lateral movement and execution on the database host are established. The database-to-application connections, combined with external C2 on the application host, support an internal relay (high confidence). Neither the benign-sounding filenames nor the absence of an external destination in this port-filtered query makes the activity harmless.
+**Interpret it.** SSH lateral movement and implant execution on the database host are established. The connections between both compromised hosts support an internal C2 relay at moderate confidence. The exact forwarding mechanism remains unresolved.
 
 **Limit.** The exact forwarding mechanism and network protocol are not shown by the retained projection. This query cannot prove the absence of every direct external connection. Later source-port-zero records with Initiated=false are ambiguous and are not counted as proof of new successful sessions. The Sliver family label comes from the range’s alert/debrief, not independent binary analysis.
 
@@ -145,7 +145,7 @@ Each finding separates the observation, its evidence, the assessment, and its li
 
 **Show it.** The root file-read command ran at 2026-10-23 01:56:20.904 UTC. The first external AccountKey operation was successful ListBlobs at 01:57:42.722 UTC. Between 01:58:20.043 and 01:58:25.875 UTC, `45.207.216[.]55` made 55 successful GetBlob requests for 55 unique object keys in `caldermoordocs/client-documents`. AuthenticationHash identifies key1 for both the attacker and the legitimate document fetcher’s SAS.
 
-**Interpret it.** Unauthorized external retrieval is established by storage-service records. The local credential read is the likely source of the key (high confidence), but the transfer of the secret out of the host is not visible. Regenerating key1 would also invalidate the document fetcher’s key1-signed SAS; containment and replacement credentials must be coordinated without delaying revocation.
+**Interpret it.** Storage telemetry confirms unauthorized external retrieval of 55 client documents. The timing supports the credential file as the source of the compromised key at moderate confidence. Regenerating key1 would also invalidate the legitimate document fetcher's SAS, requiring coordinated credential replacement without delaying containment.
 
 **Limit.** The payload contents and total bytes downloaded were not enumerated in the retained count query. The two-caller signing-key comparison does not establish every dependent service. Other credentials in the same file, including possible exposure of key2, require separate assessment.
 
@@ -163,7 +163,7 @@ Each finding separates the observation, its evidence, the assessment, and its li
 
 **Show it.** At 2026-10-23 02:11:54.668 and .673 UTC, `/usr/bin/crontab` ran with `-l` and `-`. At 2026-10-25 02:49:20.307 UTC, `/usr/bin/dash` ran `/bin/sh -c /tmp/flowise-healthcheck &amp` as `lkadmin`, with unresolved parent PID 549. A Syslog search for the implant name and a parent-process search returned no matching rows in their respective windows.
 
-**Interpret it.** Cron-based persistence is strongly supported by the sequence (high confidence) and is the accepted case verdict. The post-reboot shell is an attempt to relaunch, not proof that the binary executed successfully or re-established C2. Removing an implant process alone would not address its launch mechanism.
+**Interpret it.** The crontab activity and subsequent post-reboot launch attempt support cron-based persistence at moderate confidence. Successful implant execution after reboot remains unconfirmed. Removing the implant process alone would not address the suspected persistence mechanism.
 
 **Limit.** The installed crontab text, including an exact @reboot directive, is not captured. The debrief supplies the CRON-session and early-boot parent explanation. A complete absence of post-reboot C2 was not independently tested in our saved query set.
 
@@ -175,13 +175,13 @@ Each finding separates the observation, its evidence, the assessment, and its li
 
 <a id="f10"></a>
 
-## F10 — Bash history was targeted outside the log-deletion rule’s scope
+## F10 — Bash history-file activity outside the log-deletion rule's scope
 
 **State it.** A Bash process on `lk-pg01` created `/home/deploy/.bash_history` late in the attacker’s activity.
 
 **Show it.** Sysmon Event ID 11 records `/usr/bin/bash`, user `deploy`, PID 625858, creating the file at 2026-10-23 02:30:24.114 UTC. Searches for a history-bearing process command, a deletion event and a file-integrity event returned no matches in the tested windows. The successful pivot was Bash file creation under `/home/`.
 
-**Interpret it.** The target and timing support attempted history cleanup (moderate confidence from retained telemetry). The case debrief identifies a cat /dev/null redirection. The saved creation event is not, by itself, proof that an existing history file was erased or that the new file had zero bytes.
+**Interpret it.** Command-history cleanup is assessed at low confidence because normal shell termination could produce the same file-creation event. The history file falls outside the existing log-deletion rule's coverage, identifying a detection gap.
 
 **Limit.** File contents, size and the redirection are not present in the retained result. The case rule PW-LARK-0009 is described as watching /var/log, so this home-directory artifact falls outside that stated coverage. That rule configuration was not separately exported.
 
