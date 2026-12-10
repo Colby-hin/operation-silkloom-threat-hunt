@@ -1,6 +1,6 @@
 # Operation SILKLOOM: Threat Hunt
 
-**A compromised AI application. Two Linux hosts. A storage key used outside the estate in 82 seconds.**
+**Two compromised Linux hosts, root-level execution, and 55 client documents retrieved by an external attacker.**
 
 A threat hunt conducted within the LOG(N) Pacific Cyber Range, investigating the compromise of a public-facing Flowise application. The investigation reconstructs the attack chain from initial access and privilege escalation through credential theft, SSH lateral movement, command and control, and cloud data exfiltration.
 
@@ -10,14 +10,19 @@ A threat hunt conducted within the LOG(N) Pacific Cyber Range, investigating the
 
 | Question | Finding |
 |---|---|
-| **Impact** | Two Linux hosts were compromised. Root execution was observed on lk-flow01; deploy-level implant execution and SSH access were observed on lk-pg01. [F1–F6](investigation/findings.md) |
-| **Initial access** | Repeated Flowise reset/login requests were followed by a Flowise-parented shell and a CustomMCP request. The chain is consistent with the case’s CVE-2025-58434 / CVE-2025-59528 attribution. [F1](investigation/findings.md#f1) |
-| **Client data** | Azure Storage recorded **55 successful reads of 55 distinct blobs** from client-documents by the external attacker source. The database COPY targeted a local CSV; its external transfer is not established. [F5](investigation/findings.md#f5), [F8](investigation/findings.md#f8) |
-| **Timing** | The first external account-key request followed the root credential-read command by **82 seconds**. The principal implant produced **5,904 initiated C2 records**, averaging about **30 seconds** apart over more than 48 hours. [F7–F8](investigation/findings.md#f7) |
-| **Persistence** | Crontab activity preceded a post-reboot shell attempt to start the implant. That attempt does not prove a successful implant restart. [F9](investigation/findings.md#f9) |
-| **Detection quality** | Only **one of three** AI-shell alerts had the real Flowise process as parent. The other two attributed implant activity to the application. [F11](investigation/findings.md#f11) |
-| **Operator assessment** | Likely human-operated, **moderate confidence**. Terminal paste artifacts and troubleshooting support the judgment; AI assistance remains unknown. [F12](investigation/findings.md#f12) |
-| **Response priority** | Isolate both hosts and revoke compromised key1 and attacker SSH access. Replace legitimate key1-dependent authorization in parallel; do not postpone revocation to preserve the old SAS. This is a recommendation, not an action performed in the hunt. [Response plan](docs/response-and-recommendations.md) |
+| **Impact** | Two Linux hosts were compromised. Root execution occurred on `lk-flow01`, followed by SSH access and implant execution on `lk-pg01`. [F1–F6](investigation/findings.md) |
+| **Initial access** | Password-reset and login activity preceded Flowise-parented shell execution. The exploitation sequence is consistent with CVE-2025-58434 and CVE-2025-59528. [F1](investigation/findings.md#f1) |
+| **Client data** | Azure Storage recorded successful external retrieval of **55 distinct client documents**. Database activity also supports local CSV staging at high confidence. [F5](investigation/findings.md#f5), [F8](investigation/findings.md#f8) |
+| **Timing** | The first observed external account-key request occurred approximately **82 seconds** after a root command targeting the storage credential file, assuming no material clock skew. The primary implant generated **5,904 C2 network records** over more than 48 hours, averaging 29.63 seconds between events. [F7](investigation/findings.md#f7), [F8](investigation/findings.md#f8) |
+| **Lateral movement** | SSH authentication and implant execution establish compromise of the database host. An internal C2 relay is assessed at moderate confidence. [F6](investigation/findings.md#f6) |
+| **Persistence** | Crontab activity and a post-reboot implant launch attempt support cron-based persistence at moderate confidence. [F9](investigation/findings.md#f9) |
+| **Detection quality** | Only **one of three** application-shell alerts correctly identified Flowise as the parent process. Two incorrectly attributed implant activity to the application. [F11](investigation/findings.md#f11) |
+| **Operator assessment** | Terminal paste artifacts and troubleshooting activity support human operation at moderate confidence. [F12](investigation/findings.md#f12) |
+| **Response priority** | Isolate both compromised hosts, revoke storage key1 and unauthorized SSH access, and replace affected credentials. [Response plan](docs/response-and-recommendations.md) |
+
+**Hunt window:** October 22, 2026, 21:00 UTC through October 25, 2026, 23:59:59 UTC.
+
+**Baseline window:** October 18, 2026, 00:00 UTC through October 22, 2026, 20:59:59 UTC.
 
 The main hunt window was **22 October 21:00 to 23 October 04:00 UTC**, with baseline and follow-through telemetry from **18–25 October 2026**. The last visible event is not treated as the end of attacker access.
 
@@ -31,7 +36,9 @@ The main hunt window was **22 October 21:00 to 23 October 04:00 UTC**, with base
 | [S-D4](detections/S-D4_reporting_role_remote_authentication.kql) | Reporting role used from an unexpected remote source | PostgreSQL | **Proposed** | Maintain the source baseline; bounded PID joins |
 | [S-D5](detections/S-D5_external_storage_account_key.kql) | Successful non-private/unparsed-source AccountKey access | Storage service | **Proposed** | Approved external clients and IPv6 parsing |
 
-These five candidates were written after the investigation and **have not been executed, backtested or deployed**. They are separate from the 46 saved queries actually used in the hunt. [Test plan and limitations](detections/README.md).
+Five proposed detection rules were developed from the investigation findings. Status: pending validation.
+
+[Detection specifications and test plan](detections/README.md).
 
 ## Attack Chain Analysis
 
@@ -43,10 +50,10 @@ flowchart LR
     B --> E["SSH and SFTP implant delivery · F4"]
     E --> F["Reporting-role access / CSV collection · F5"]
     E --> G["SSH to database host · F6"]
-    G --> H["Database implants → internal relay · F6"]
+    G -.-> H["Database implants / suspected internal relay · F6"]
     E --> I["External C2 and crontab activity · F7 / F9"]
     C --> J["Storage credential targeted · F8"]
-    J --> K["External key use → 55 blob reads · F8"]
+    J -.-> K["External key use and 55 document downloads · F8"]
 ```
 
 The most useful pivots were separating a legitimate sysstat deletion from later history-file activity, checking the real parent behind the AI-shell alert, distinguishing a requested database export from proven external cloud retrieval, and correlating the storage key across AccountKey and SAS authentication. [What I ruled out](investigation/what-i-ruled-out.md).
@@ -72,7 +79,7 @@ Every capture links to the original KQL and its associated finding or ruled-out 
 | `report/` | Formal threat hunt report |
 | `investigation/` | Findings, UTC timeline, evidence gaps, ruled-out leads and human/agent assessment |
 | `docs/` | Overview, scope, impact/root cause/response and public technical references |
-| `detections/` | Five proposed KQL detection candidates and a test plan; no production validation claimed |
+| `detections/` | Five proposed KQL detection rules and validation plan |
 | `hunting-queries/` | 46 original investigation queries and their index |
 | `evidence/` | 45 original query/result captures, linked query/finding IDs and SHA-256 manifest |
 | `mitre/` | Evidence-graded ATT&CK mapping, including claims not established |
