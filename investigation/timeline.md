@@ -6,7 +6,7 @@ Telemetry source names are abbreviated from the corresponding Larkfield custom t
 
 | Time (UTC) | Event | Source | Evidence |
 |---|---|---|---|
-| 2026-10-22 21:17:01.420 | Administrative Run Command activity begins under it.admin@larkfield.local. | AzureActivity | [CAP-01](../evidence/CAP-01_A-01_R1_azure-runcommand-caller.webp) |
+| 2026-10-22 21:17:01.420 | Administrative Run Command activity begins under `it.admin@larkfield.local`. | AzureActivity | [CAP-01](../evidence/CAP-01_A-01_R1_azure-runcommand-caller.webp) |
 | 2026-10-22 22:33:10.019–22:33:10.253 | Password-reset and login sequence from 45.207.216[.]55 returns HTTP 201, 201 and 200. | Syslog (nginx) | [CAP-06](../evidence/CAP-06_A-06_F1_nginx-password-reset-login.webp) |
 | 2026-10-22 22:46:48.936 | Flowise Node.js process starts with PID 513067. | SysmonProcess | [CAP-14](../evidence/CAP-14_A-14_F3_flowise-process-identity.webp) |
 | 2026-10-22 22:52:39.235 | Flowise launches a Dash shell under lkadmin. | SysmonProcess | [CAP-07](../evidence/CAP-07_A-07_F1_flowise-shell-process.webp) |
