@@ -24,8 +24,6 @@ A threat hunt conducted within the LOG(N) Pacific Cyber Range, investigating the
 
 **Baseline window:** October 18, 2026, 00:00 UTC through October 22, 2026, 20:59:59 UTC.
 
-The main hunt window was **22 October 21:00 to 23 October 04:00 UTC**, with baseline and follow-through telemetry from **18–25 October 2026**. The last visible event is not treated as the end of attacker access.
-
 ## Detection Engineering
 
 | Rule | Catches | Data source | Status | Main tuning caveat |
